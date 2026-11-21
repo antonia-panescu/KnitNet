@@ -26,3 +26,8 @@ checkpoints/
 
 # Obtain third-party folding weights from the original distribution.
 /assets/ribonanzanet_ss.zip.part-*
+
+# User-facing tests are versioned; generated reports and caches are not.
+/test-results/
+.coverage
+htmlcov/

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "knitnet"
-version = "0.1.0"
+version = "0.1.1"
 description = "Structure-conditioned RNA generation and counterexample-guided repair"
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "pandas", "scikit-learn", "networkx", "pyyaml", "tqdm"]
