@@ -1,0 +1,181 @@
+{
+  "dataset": {
+    "path": "data/evaluation/ablation500.csv",
+    "sha256": "fff08f04e343880d3931220a95ccf69e49e87424e3d0089c1746c5d99b815123",
+    "rows": 500,
+    "unique_names": 500,
+    "panels": {
+      "test_distributional": 250,
+      "test_coverage": 250
+    },
+    "minimum_length": 20,
+    "maximum_length": 511,
+    "pseudoknot_targets": 336,
+    "interpretation": "Balanced 500-target ablation set selected before these ablation outcomes were observed; used during development rather than as an untouched external test set."
+  },
+  "checkpoint": {
+    "path": "external/knitnet/knitnet_generator_36M.pt",
+    "sha256": "5eb63a664b0d18682f640f62eaff49eb35dd5189b549ee47995358d4e3c3fa5e",
+    "model": "KnitNet generator (36,198,666 parameters)",
+    "global_step": 802294
+  },
+  "oracle": {
+    "id": "ribonanzanet_ss_hungarian_theta0.5_minhelix1",
+    "weights": "external/Struct2SeQ/RibonanzaNet-SS.pt",
+    "weights_sha256": "626060952368affbf61b78b532d6166387094754b68bc0553da376f2d2b00d56",
+    "config": "external/Struct2SeQ/test10_configs/pairwise.yaml",
+    "config_sha256": "1ef5d61dc8e673a1502b4c3940644a569cec8b9e615b593a31898fb7e6990531",
+    "exact_definition": "canonical target and RNSS-predicted pair sets are equal",
+    "fold_batch_size": 8
+  },
+  "sampling": {
+    "seed": 42,
+    "rng_scope": "standalone_rc500_row_strategy",
+    "stream_namespace": "h143_test500",
+    "samples_per_target": 96,
+    "strategy_name": "T0.8_s32_k2",
+    "temperature": 0.8,
+    "num_steps": 32,
+    "top_k": 2,
+    "rollout_mode": "atomic_wc_wobble",
+    "commit_order": "confidence",
+    "final_step_policy": "argmax_no_pg",
+    "max_generation_batch_size": 32
+  },
+  "random_roots": {
+    "construction": "arnaque_compatible_sequences",
+    "seed_namespace": "h042_carrier_random_roots",
+    "count": 96
+  },
+  "arms": [
+    {
+      "id": "full_pat4",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "none",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "generator_only",
+      "kind": "static",
+      "root_source": "duplex6_b96"
+    },
+    {
+      "id": "random_roots_pat4",
+      "kind": "pat4",
+      "root_source": "random_compatible96",
+      "pat4_ablation": "none",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "random_repair_scope",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "scope_random",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "without_surrogate",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "no_surrogate",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "fixed_repair_problem",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "fixed_problem",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "without_protected_beam",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "no_protected_beam",
+      "pat4_surrogate": "extra_trees"
+    },
+    {
+      "id": "ridge_surrogate",
+      "kind": "pat4",
+      "root_source": "duplex6_b96",
+      "pat4_ablation": "none",
+      "pat4_surrogate": "ridge"
+    },
+    {
+      "id": "continued_sampling",
+      "kind": "continued_sampling",
+      "root_source": "duplex6_b96"
+    }
+  ],
+  "search": {
+    "seed": 42,
+    "population_size": 32,
+    "batch_size": 32,
+    "fold_batch_size": 8,
+    "history_window": 64,
+    "joint_beam_width": 8,
+    "joint_episode_calls": 512,
+    "joint_refine_stall_rounds": 4,
+    "joint_enumeration_limit": 4096,
+    "joint_pool_size": 1024,
+    "wallclock_safety_logical_ceiling": 2000000000
+  },
+  "timing": {
+    "clock": "time.perf_counter/CLOCK_MONOTONIC",
+    "horizon_seconds": 3600,
+    "checkpoints_minutes": [
+      5,
+      10,
+      15,
+      30,
+      45,
+      60
+    ],
+    "timer_starts": "immediately before the first post-initialization proposal or first post-B96 generation batch",
+    "timer_includes": [
+      "proposal generation",
+      "surrogate fitting",
+      "Continued generator sampling",
+      "RibonanzaNet-SS verification",
+      "state updates",
+      "bookkeeping"
+    ],
+    "timer_excludes_but_reports": [
+      "environment startup",
+      "model loading",
+      "reused B96 candidates",
+      "initial root rescoring"
+    ],
+    "boundary_rule": "credit only batches completed no later than a boundary",
+    "stop_on_first_exact": true
+  },
+  "metrics": {
+    "solved_reads_minutes": [
+      5,
+      10,
+      15,
+      30,
+      45,
+      60
+    ],
+    "auc": "integral of solved fraction from 0 through 60 minutes divided by 60 minutes",
+    "time_to_solve": "median first-exact wall minutes among targets solved by 60 minutes, including reused exact B96 roots at zero",
+    "jaccard": "mean best canonical pair-set Jaccard at 60 minutes over all 500 targets"
+  },
+  "source_roots": {
+    "sha256": "eea9bd1fde784014c368eabbe25289f70533c2875c8511d19f69826a6b04c5f4",
+    "rows": 48000,
+    "targets": 500,
+    "roots_per_target": 96,
+    "exact_targets": 139,
+    "path": "external/ablation500/scored_candidates.csv",
+    "status": "verified_exact_archive"
+  },
+  "status": "portable_runner_integrated_historical_helper_parity_pending",
+  "experiment_id": "PAPER-ABLATION-RC500-01",
+  "descriptor": {
+    "config": "configs/repair_descriptor.json",
+    "config_sha256": "4960589876e92ef2147668a6bfaa6754493d971e5ded070c32254538592daffc"
+  }
+}

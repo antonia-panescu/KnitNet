@@ -1,0 +1,23 @@
+# Install a PyTorch build appropriate for your hardware first.
+lightning==2.6.0
+torch-geometric==2.8.0
+torchmetrics==1.8.2
+hydra-core==1.3.2
+omegaconf==2.3.0
+rootutils==1.0.7
+numpy==2.2.6
+scipy==1.15.3
+pandas==2.3.3
+scikit-learn==1.7.2
+networkx==3.4.2
+biopython==1.85
+pyyaml==6.0.3
+tqdm==4.67.1
+rich==14.2.0
+matplotlib==3.10.8
+seaborn==0.13.2
+arnie==0.1.9
+einops==0.8.2
+ogb==1.3.6
+timm==1.0.24
+wandb==0.23.1

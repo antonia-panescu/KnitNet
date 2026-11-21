@@ -1,0 +1,4 @@
+# Additional packages for the existing KnitNet environment.
+ml-collections==1.1.0
+absl-py==2.5.0
+biopython==1.85

@@ -1,0 +1,41 @@
+seed: 42
+n_samples: 96
+knitnet:
+  checkpoint: ../../external/knitnet/knitnet_generator_36M.pt
+  device: cuda:0
+  threads: 4
+  max_batch_size: 32
+  rollout_mode: atomic_wc_wobble
+  commit_order: confidence
+  final_step_policy: argmax_no_pg
+  strategies:
+  - name: T0.8_s32
+    temperature: 0.8
+    num_steps: 32
+    n_samples: 96
+    top_k: 2
+rhofold:
+  repo: ../../external/RhoFold
+  checkpoint: ../../external/RhoFold/rhofold_pretrained_params.pt
+  python:
+  - ../../.venv-rhofold/bin/python
+  device: cuda:0
+  threads: 4
+  mode: single_sequence
+  relax: false
+ribonanza:
+  weights: ../../external/Struct2SeQ/RibonanzaNet-SS.pt
+  config: ../../external/Struct2SeQ/test10_configs/pairwise.yaml
+  device: cuda:0
+  threads: 4
+  batch_size: 32
+  repo: ../../external/Struct2SeQ
+dssr:
+  executable: ../../external/dssr/x3dna-dssr
+  timeout_sec: 300
+search:
+  enabled: true
+  budget: 2048
+  config: search.json
+scoring:
+  usalign: ../../external/USalign/USalign

@@ -1,0 +1,50 @@
+diff --git a/vendor/SamplingDesign/src/Sampling.cpp b/vendor/SamplingDesign/src/Sampling.cpp
+--- a/vendor/SamplingDesign/src/Sampling.cpp
++++ b/vendor/SamplingDesign/src/Sampling.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "main.h"
+ 
++#include <csignal>
+ #include <cmath>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -207,6 +208,19 @@ void GradientDescent::write_sample_trace(std::ostream& out) const {
+ }
+ 
+ void GradientDescent::sample(int step) {
++    // H-130 observer instrumentation is activated only by this environment
++    // variable.  It exposes already-computed native candidates and pauses the
++    // process while the non-steering RNSS observer evaluates them.  The
++    // optimizer's distributions, objectives, gradients, and RNG are untouched.
++    const char* h130_event_log = std::getenv("H130_PKPROB_EVENT_LOG");
++    if (h130_event_log != nullptr && h130_event_log[0] != '\0' && step == 0) {
++        std::ofstream ready(h130_event_log, std::ios::app);
++        ready << "READY\n";
++        ready.flush();
++        ready.close();
++        std::raise(SIGSTOP);
++    }
++
+     string nucs = "ACGU";
+ 
+     if (samples.size() < sample_size){
+@@ -318,6 +332,18 @@ void GradientDescent::sample(int step) {
+             sample_trace.push_back({step, sample.seq, sample.old_sample_prob, sample.sample_prob, sample.obj});
+         }
+     }
++    if (h130_event_log != nullptr && h130_event_log[0] != '\0') {
++        std::ofstream events(h130_event_log, std::ios::app);
++        events.precision(17);
++        for (const Sample& sample : samples) {
++            events << "CANDIDATE\t" << step << "\t" << sample.seq << "\t"
++                   << sample.obj << "\n";
++        }
++        events << "END\t" << step << "\n";
++        events.flush();
++        events.close();
++        std::raise(SIGSTOP);
++    }
+ }
+ 
+ void GradientDescent::recompute_prob() {

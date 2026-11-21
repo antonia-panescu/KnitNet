@@ -1,0 +1,3 @@
+# Preserve checksummed benchmark files and binary checkpoint archive parts.
+data/evaluation/*.csv -text
+assets/*.zip.part-* -text

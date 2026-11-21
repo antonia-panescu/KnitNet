@@ -1,0 +1,3 @@
+# Only the in-process Hungarian decoder is used.
+linearpartition: None
+TMP: /tmp

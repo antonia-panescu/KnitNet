@@ -1,0 +1,10 @@
+--- a/LE/Loop.cpp
++++ b/LE/Loop.cpp
+@@ -2526,6 +2526,7 @@ int Loop::isNestedInBand(int pos, int& a)
+ 		}
+ 		i = bandpattern->pattern[i].next;
+ 	}
++	return 0;
+ }
+ 
+ 

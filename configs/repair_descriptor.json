@@ -1,0 +1,34 @@
+{
+  "automatic_descriptor": {
+    "constraint_definition": "One presence constraint per target pair and one absence constraint per target-unpaired position; each margin is measured against the strongest incident RNSS competitor and decoder threshold.",
+    "selection": "Choose the eight constraints with lowest best, q90, then median margin over all 96 ordinary B96 roots; ties use violation fraction and stable constraint ID.",
+    "active_count": 8,
+    "topology_relations": [
+      "stack",
+      "cross",
+      "immediate_nesting",
+      "adjacent_unpaired",
+      "recurrent_rnss_competitor"
+    ],
+    "competitor_fraction": 0.1
+  },
+  "archive": {
+    "capacity": 32,
+    "margin_minimum": -16.0,
+    "margin_maximum": 8.0,
+    "margin_width": 1.0,
+    "residual_thresholds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      9,
+      16,
+      32
+    ],
+    "parent_selection": "uniform_over_occupied_cells",
+    "eviction": "one best cell per descriptor first, then global dense-margin priority to the shared capacity"
+  }
+}

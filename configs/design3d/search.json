@@ -1,0 +1,21 @@
+{
+  "search": {
+    "seed": 42,
+    "budget": 15000,
+    "population_size": 32,
+    "batch_size": 32,
+    "fold_batch_size": 8,
+    "checkpoints": [
+      1000,
+      3000,
+      10000,
+      15000
+    ],
+    "history_window": 64,
+    "joint_beam_width": 8,
+    "joint_episode_calls": 512,
+    "joint_refine_stall_rounds": 2,
+    "joint_enumeration_limit": 4096,
+    "joint_pool_size": 1024
+  }
+}

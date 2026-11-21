@@ -1,0 +1,34 @@
+{
+  "knitnet_generator_36M.zip": {
+    "bytes": 134899687,
+    "sha256": "4f97e2476e60fc69a1af1fecf6506a7b4e4378f69734183f78f16394971f2603",
+    "parts": [
+      {
+        "name": "knitnet_generator_36M.zip.part-01",
+        "bytes": 47185920,
+        "sha256": "71a77759008ff58b3d2608974ce9ed74aca0d96f19d879516d0596305535f96c"
+      },
+      {
+        "name": "knitnet_generator_36M.zip.part-02",
+        "bytes": 47185920,
+        "sha256": "600b3df0d3480ad147ac16eca76b0bf169251d54200469cb0d7f3b5266e7172f"
+      },
+      {
+        "name": "knitnet_generator_36M.zip.part-03",
+        "bytes": 40527847,
+        "sha256": "a0b702acb10ab67d027e9b998efc55881317fc9397f28da03f6e5224cb786c08"
+      }
+    ]
+  },
+  "ablation-initialization.zip": {
+    "bytes": 5077459,
+    "sha256": "f1d839284b2f2ae8e8bd4440e77d0c415476cc54bdb3821850a9e81efd7c3954",
+    "parts": [
+      {
+        "name": "ablation-initialization.zip.part-01",
+        "bytes": 5077459,
+        "sha256": "f1d839284b2f2ae8e8bd4440e77d0c415476cc54bdb3821850a9e81efd7c3954"
+      }
+    ]
+  }
+}

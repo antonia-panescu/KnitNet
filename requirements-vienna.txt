@@ -1,0 +1,2 @@
+# Registered external 2D benchmark verifier.
+ViennaRNA==2.6.4

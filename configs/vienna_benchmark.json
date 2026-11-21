@@ -1,0 +1,276 @@
+{
+  "experiment_id": "H-131-VIENNA-WALLCLOCK-BENCHMARK-01",
+  "seeds": [
+    42,
+    731,
+    2718
+  ],
+  "datasets": {
+    "eterna100_v2": {
+      "count": 100,
+      "canonical_csv": "assets/panels/eterna100_v2/test.csv",
+      "canonical_csv_sha256": "3038c1d0d8fc1eb3eabf8d07567ec013be13202c0ded7406e3e3662ab6385b80",
+      "source_sha256": "303da43d5404433bb4a006b421f73001ca9b90f43596e0ffad35d167dc806c61",
+      "source": "eterna100-benchmarking/data/eterna100_puzzles.tsv:Secondary Structure V2"
+    },
+    "rfam_learn_test": {
+      "count": 100,
+      "canonical_csv": "assets/panels/rfam_learn_test/test.csv",
+      "canonical_csv_sha256": "f8be6d5aa682b6e76506c263738b008218950d67df1ad921ac899eb273619844",
+      "source_sha256": "3c2769ac40e3421a233a1d17d327e8fdd9d6e9ca454bdb4c413165372a960a3f",
+      "source": "LEARNA official rfam_learn/test archive"
+    },
+    "rfam_taneda": {
+      "count": 29,
+      "canonical_csv": "assets/panels/rfam_taneda/test.csv",
+      "canonical_csv_sha256": "9bc343c9730aeaa33a106610e68de8a5977ee96a1ac9a5e5a840ac8de9cce78e",
+      "source_sha256": "19a47907d5544f94d15a0fda301def2ed8ef0c3e7aac025de7a6fb21e5197dca",
+      "source": "LEARNA data/rfam_taneda.tar.gz"
+    }
+  },
+  "oracle": {
+    "engine": "ViennaRNA",
+    "version": "2.6.4",
+    "source_archive": "assets/ViennaRNA-2.6.4.tar.gz",
+    "source_archive_sha256": "d1259ce5809601a12b0dc9b724ea2c55806fece80d8d83ad417ea8a2dd574982",
+    "binary": "environments/vienna264/install/bin/RNAfold",
+    "temperature_celsius": 37.0,
+    "parameter_set": "Turner 2004",
+    "dangles": 2,
+    "exact_definition": "predicted MFE dot-bracket string equals the target dot-bracket string",
+    "tie_policy": "the single MFE structure emitted by the pinned RNAfold library/API",
+    "threads_per_process": 1
+  },
+  "timing": {
+    "search_seconds": 3600,
+    "checkpoints_minutes": [
+      0,
+      5,
+      10,
+      15,
+      30,
+      45,
+      60
+    ],
+    "clock": "time.monotonic",
+    "initialization_excluded_from_search_clock": true,
+    "exact_initial_root_tts_seconds": 0.0,
+    "capped_tts_seconds": 3600.0,
+    "native_generator_post_initialization_tts": "N/A",
+    "native_generator_generation_tts_reported_separately": true
+  },
+  "generator_protocol": {
+    "sample_budget": 96,
+    "selection": "all 96 source-faithful stochastic samples, then current-oracle rescore",
+    "postprocessor": "JOINT-FULL-PAT4",
+    "postprocessor_minutes": 60,
+    "methods": [
+      "rift_vae",
+      "struct2seq_released",
+      "struct2seq_order_agnostic"
+    ],
+    "rift_vae_variant": "authors' direct CVAE stemloop-alpha SRL generator (no GC conditioning and no latent-space CEM optimization), beam/sample budget raised from the released Eterna evaluation script's 20 to the common B96 budget"
+  },
+  "pat4": {
+    "variant": "JOINT-FULL-PAT4",
+    "joint_mode": "full",
+    "pat4_ablation": "none",
+    "pat4_surrogate": "extra_trees",
+    "protected_proposal_beam": "enabled",
+    "vienna_merit": "target_probability",
+    "vienna_merit_definition": "H-126 order-preserving finite transform of Vienna target log probability; incompatible target pairs rank below compatible sequences; literal MFE equality remains the sole exact endpoint",
+    "source_result": "H-126 Eterna100 seed-42: original JOINT-FULL-PAT4 80/100 and normalized 15k solve AUC 0.742627",
+    "search": {
+      "population_size": 32,
+      "batch_size": 32,
+      "history_window": 64,
+      "joint_beam_width": 8,
+      "joint_episode_calls": 512,
+      "joint_refine_stall_rounds": 4,
+      "joint_enumeration_limit": 4096,
+      "joint_pool_size": 1024,
+      "wallclock_safety_logical_ceiling": 2000000000
+    }
+  },
+  "solver_protocol": {
+    "native_search_minutes": 60,
+    "learned_root_arm": "Only when the released implementation exposes a legitimate sequence/population initialization interface; otherwise N/A.",
+    "methods": [
+      "desirna",
+      "drag",
+      "fastdesign",
+      "learna",
+      "meta_learna",
+      "meta_learna_adapt",
+      "samplingdesign",
+      "greed_rna",
+      "samfeo",
+      "arnaque",
+      "nemo",
+      "sentrna",
+      "rnaifold"
+    ],
+    "published_method_settings": {
+      "fastdesign": "full published pipeline: motif step=5000, poststep=2500, k_prune=90, probability-defect objective",
+      "samplingdesign": "published targeted defaults: probability objective, epsilon=0.75, sample_size=2500, beam=250",
+      "samfeo": "published probability-defect defaults: k=10, structured mutation, T=1, native convergence stop",
+      "arnaque": "released NED population search: population=100, elite=10, GC2 mutation distribution",
+      "desirna": "released ten-replica REMC, Ed-Epf objective, exchange interval=100, Turner-2004 oracle contract",
+      "nemo": "released nested Monte Carlo mechanics with deterministic seed shim and 2,000,000,000 safety iteration ceiling",
+      "learna": "authors' released LEARNA.sh hyperparameters; restart timeout 1,800 seconds",
+      "meta_learna": "authors' released Meta-LEARNA.sh checkpoint and hyperparameters; learning frozen; no restart timeout",
+      "meta_learna_adapt": "authors' released Meta-LEARNA-Adapt.sh checkpoint and hyperparameters; online learning enabled; restart timeout 1,800 seconds",
+      "sentrna": "official Eterna100 pretrained-20t20f ensemble, frozen os.listdir model order, RNAplot renderer, authors' 300-trajectory/30-step refinement",
+      "rnaifold": "RNAiFold 3.2 deterministic value heuristic, first exact solution, OR-Tools 7.3.7083, internal ViennaRNA 2.6.4 static library, Turner-2004/dangles-2/37C"
+    }
+  },
+  "reporting": {
+    "row_blocks": [
+      "generator_baselines",
+      "knitnet_our_method",
+      "solver_baselines"
+    ],
+    "endpoint_columns": [
+      "Method",
+      "Native exact mean",
+      "Native exact SD",
+      "+PAT4 / KnitNet-roots exact mean",
+      "+PAT4 / KnitNet-roots exact SD"
+    ],
+    "tts_columns": [
+      "Method",
+      "Native capped TTS mean",
+      "Native capped TTS SD",
+      "+PAT4 / KnitNet-roots capped TTS mean",
+      "+PAT4 / KnitNet-roots capped TTS SD"
+    ],
+    "seed_aggregation": "compute full-panel statistic per seed, then arithmetic mean and sample SD across the three seeds",
+    "tts_primary": "full-denominator mean min(first_exact_seconds, 3600); unsupported and unsolved cells contribute 3600",
+    "tts_diagnostic": "solved-only median first-exact seconds",
+    "curve_checkpoints_minutes": [
+      0,
+      5,
+      10,
+      15,
+      30,
+      45,
+      60
+    ],
+    "diagnostics": [
+      "normalized exact solve AUC",
+      "best pair-set Jaccard",
+      "paired-position MCC",
+      "logical calls",
+      "physical folds",
+      "model forwards",
+      "setup seconds",
+      "search seconds",
+      "total seconds"
+    ]
+  },
+  "methods": [
+    {
+      "id": "desirna",
+      "label": "DesiRNA",
+      "class": "solver"
+    },
+    {
+      "id": "drag",
+      "label": "DRAG",
+      "class": "solver"
+    },
+    {
+      "id": "fastdesign",
+      "label": "FastDesign",
+      "class": "solver"
+    },
+    {
+      "id": "rift_vae",
+      "label": "RIFT-VAE",
+      "class": "generator"
+    },
+    {
+      "id": "learna",
+      "label": "LEARNA",
+      "class": "solver"
+    },
+    {
+      "id": "meta_learna",
+      "label": "Meta-LEARNA",
+      "class": "solver"
+    },
+    {
+      "id": "meta_learna_adapt",
+      "label": "Meta-LEARNA-Adapt",
+      "class": "solver"
+    },
+    {
+      "id": "struct2seq_released",
+      "label": "Struct2SeQ",
+      "class": "generator"
+    },
+    {
+      "id": "struct2seq_order_agnostic",
+      "label": "Struct2SeQ OA",
+      "class": "generator"
+    },
+    {
+      "id": "samplingdesign",
+      "label": "SamplingDesign",
+      "class": "solver"
+    },
+    {
+      "id": "greed_rna",
+      "label": "GREED-RNA",
+      "class": "solver"
+    },
+    {
+      "id": "samfeo",
+      "label": "SAMFEO",
+      "class": "solver"
+    },
+    {
+      "id": "arnaque",
+      "label": "aRNAque",
+      "class": "solver"
+    },
+    {
+      "id": "nemo",
+      "label": "NEMO",
+      "class": "solver"
+    },
+    {
+      "id": "sentrna",
+      "label": "SentRNA",
+      "class": "solver"
+    },
+    {
+      "id": "knitnet_union37m",
+      "label": "KnitNet (Our method)",
+      "class": "knitnet"
+    },
+    {
+      "id": "rnaifold",
+      "label": "RNAiFold",
+      "class": "solver"
+    }
+  ],
+  "source_revisions": {
+    "arnaque": "232cdb08e1cad1ce8a170f76f41f231905205dbb",
+    "desirna": "bdb490839941daf30fe9119cbc4e2961d57f3a36",
+    "drag": "d1a33e857c0512e774f1df4337189588e4b24db9",
+    "eterna100_benchmarking": "e7a123076859865652de2a1b8be3bf2fcd5039c7",
+    "fastdesign": "f70516b8d023b2bd338bae5e6fa7ece16629a838",
+    "greed_rna": "a5e874da992ffe72e199594cd3e986154063651f",
+    "learna": "34b3cf9eeaab848a7fa8b1481b4abe0c416fe09e",
+    "nemo": "154ada38c33efa4ccb1502f368a790d1b8124381",
+    "rna_undesign": "8a8de225329cd44a503dce1dd6ce3c2335471039",
+    "rift_vae": "cb2a694b10f2da5961be2a5d0ee6fefdbc9d63e9",
+    "rnaifold": "9382b1d39373eac19c59388c8a639ef6ebfcea84",
+    "samfeo": "e78b4b5dc6082b0e832e0ed388f18d78e4bf7a5d",
+    "samplingdesign": "f0283c495c1031c52d4d7ecd06975a2894f5865b",
+    "sentrna": "6855a2d0734a962ffa7bf5a5833f52695644e18c",
+    "struct2seq": "381b7f6aa33e0ba64b436294de4cccbc721ffdcd",
+    "struct2seq_oa": "6dd3fe8f326783a5b70a7a452cb5b64f5a5dc48d"
+  }
+}

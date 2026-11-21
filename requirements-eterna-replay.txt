@@ -1,0 +1,5 @@
+# H-131/H-152 search and scoring pins from the historical Python 3.10.19 core environment.
+ViennaRNA==2.6.4
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2

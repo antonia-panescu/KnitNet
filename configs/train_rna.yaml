@@ -1,0 +1,201 @@
+task_name: rna_inverse_design
+tags:
+- duplex6
+- rnacentral826
+- pretraining
+train: true
+test: true
+trainer:
+  max_epochs: 50
+  gradient_clip_val: 1.0
+  gradient_clip_algorithm: norm
+  accumulate_grad_batches: 1
+  _target_: lightning.pytorch.trainer.Trainer
+  default_root_dir: ${paths.output_dir}
+  min_epochs: 1
+  accelerator: gpu
+  devices: 4
+  check_val_every_n_epoch: 2
+  deterministic: false
+  precision: bf16-mixed
+  log_every_n_steps: 50
+  max_steps: -1
+  val_check_interval: 1.0
+  num_sanity_val_steps: 0
+  strategy: ddp
+ckpt_path: null
+seed: 42
+data:
+  _target_: src.data.rna_datamodule_diffusion.RNADataModule
+  data_dir: ${paths.data_dir}/training
+  data_subdir: rnacentral-826
+  batch_size: 256
+  eval_batch_size: 250
+  num_workers: 16
+  pin_memory: true
+  train_val_test_split:
+  - 0.8
+  - 0.1
+  - 0.1
+  include_edge_features: true
+  max_length: null
+  enc_mask_full_prob: 0.2
+  enc_mask_range:
+  - 0.4
+  - 0.7
+  lap_pe_k: 8
+  concat_lap_pe: true
+  pe_feature_type: laplacian
+  include_scalar_pos: true
+  include_element_type: false
+  include_stem_position: false
+  use_cache: true
+  distance_buckets:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  - 64
+  - 128
+  - 256
+  add_rwse: true
+  rwse_k: 16
+  add_topo_edges: true
+  add_geometric_scalars: true
+  add_energetic_sizes: false
+  graph_cache_dir: null
+  packed_cache_dir: null
+model:
+  _target_: src.models.rna_module.RNAInverseDesignModule
+  use_pairing_loss: false
+  pairing_weight: 0.0
+  folding_method: ribonanza
+  warmup_fraction: 0.1
+  lr_reference_batch_size: null
+  lr_scale_rule: sqrt
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 0.0003
+    weight_decay: 0.01
+    betas:
+    - 0.9
+    - 0.98
+  scheduler:
+    _target_: src.utils.schedulers.CosineDecayWarmupLRScheduler
+    _partial_: true
+    t_in_epochs: false
+    warmup_lr_init: 1.0e-06
+    lr_min: 1.0e-05
+  net:
+    _target_: src.models.components.duplex.DirectPairGraphDenoiserModel
+    node_in_dim: 36
+    edge_in_dim: 18
+    hidden_dim: 512
+    n_layers: 12
+    gnn_type: graph_gps
+    gat_heads: 8
+    vocab_size: 4
+    noise_schedule: cosine
+    high_mask_prob: 0.0
+    low_mask_range:
+    - 0.001
+    - 1.0
+    high_mask_values:
+    - 0.95
+    - 1.0
+    force_full_mask_prob: 0.0
+    use_elbo_weighting: true
+    use_entropy_reg: false
+    entropy_weight: 0.0
+    target_entropy: 1.2
+    masking_mode: uniform
+    struct_mask_prob: 0.0
+    full_mask_prob: 0.0
+    pair_token_loss_weight: 0.25
+    pair_head_dropout: 0.1
+  compile: false
+  pretrain_weight: 0.0
+  use_structure_metrics: false
+  generation_temperature: 0.8
+  generation_num_steps: 32
+  generation_rollout_mode: atomic_wc_wobble
+  val_fold_back_targets: 1000
+  val_full_every_n_epochs: 10
+  val_fold_back_batches: null
+  val_generation_samples: 16
+  val_generation_seed: 1234
+  val_metric_smoothing_window: 2
+  generation_top_k: 2
+callbacks:
+  model_checkpoint:
+    _target_: lightning.pytorch.callbacks.ModelCheckpoint
+    dirpath: ${paths.output_dir}/checkpoints
+    filename: step_{step:07d}-val_jaccard_{val/avg_jaccard_smooth:.4f}
+    monitor: val/avg_jaccard_smooth
+    verbose: false
+    save_last: true
+    save_top_k: 5
+    mode: max
+    auto_insert_metric_name: false
+    save_weights_only: false
+    every_n_train_steps: null
+    train_time_interval: null
+    every_n_epochs: 1
+    save_on_train_epoch_end: null
+  model_summary:
+    _target_: lightning.pytorch.callbacks.RichModelSummary
+    max_depth: -1
+  rich_progress_bar:
+    _target_: lightning.pytorch.callbacks.RichProgressBar
+  model_checkpoint_periodic:
+    _target_: lightning.pytorch.callbacks.ModelCheckpoint
+    dirpath: ${paths.output_dir}/checkpoints
+    filename: step_{step:07d}-periodic
+    monitor: null
+    save_top_k: -1
+    every_n_epochs: null
+    save_on_train_epoch_end: false
+    auto_insert_metric_name: false
+    every_n_train_steps: 5000
+  gradient_norm:
+    _target_: src.utils.callbacks.gradient_norm_callback.GradientNormCallback
+    log_every_n_steps: 50
+  learning_rate_monitor:
+    _target_: lightning.pytorch.callbacks.LearningRateMonitor
+    logging_interval: step
+    log_momentum: false
+logger:
+  csv:
+    _target_: lightning.pytorch.loggers.csv_logs.CSVLogger
+    save_dir: ${paths.output_dir}
+    name: csv
+  wandb:
+    _target_: lightning.pytorch.loggers.wandb.WandbLogger
+    save_dir: ${paths.output_dir}
+    project: ${oc.env:WANDB_PROJECT,rnacentral-supervised-pretraining}
+    entity: ${oc.env:WANDB_ENTITY,null}
+    name: ${experiment_name}
+    group: ${oc.env:WANDB_RUN_GROUP,duplex6-pretraining}
+    offline: false
+    log_model: false
+paths:
+  root_dir: ${oc.env:PROJECT_ROOT,.}
+  data_dir: ${paths.root_dir}/data
+  log_dir: ${paths.root_dir}/logs
+  output_dir: ${hydra:runtime.output_dir}
+  work_dir: ${hydra:runtime.cwd}
+extras:
+  ignore_warnings: false
+  enforce_tags: false
+  print_config: false
+experiment_name: duplex6_pretraining
+effective_batch_size: 1024
+progress_timeout_seconds: 1200
+hydra:
+  run:
+    dir: ${paths.log_dir}/training/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false

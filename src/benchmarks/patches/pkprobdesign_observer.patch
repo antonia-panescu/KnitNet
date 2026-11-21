@@ -1,0 +1,43 @@
+diff --git a/src/SamplingDesignAPI.cpp b/src/SamplingDesignAPI.cpp
+index 1dd23be..67f8559 100644
+--- a/src/SamplingDesignAPI.cpp
++++ b/src/SamplingDesignAPI.cpp
+@@ -4,6 +4,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
++#include <iostream>
+ #include <sstream>
+ #include <stdexcept>
+ #include <string>
+@@ -78,6 +79,7 @@ std::string run_command_capture_stdout(const std::string& command) {
+ 
+     while (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe) != nullptr) {
+         output += buffer.data();
++        std::cerr << "H130_TRACE " << buffer.data() << std::flush;
+     }
+ 
+     int exit_code = pclose(pipe);
+@@ -165,7 +167,7 @@ std::string build_samplingdesign_command(const std::string& target_structure,
+         << " 0 50"
+         << " " << beamsize << " 0 0"
+         << " " << sample_size
+-        << " 1 0"
++        << " " << sample_size << " 0"
+         << " 1 1"
+         << " " << seed
+         << " 0 " << num_threads << " 0";
+diff --git a/vendor/SamplingDesign/src/main.cpp b/vendor/SamplingDesign/src/main.cpp
+index 3fb8798..1ab6612 100644
+--- a/vendor/SamplingDesign/src/main.cpp
++++ b/vendor/SamplingDesign/src/main.cpp
+@@ -730,6 +730,9 @@ void GradientDescent::gradient_descent() {
+     // save 
+     old_dist = dist;
+ 
++    // H-130 observer marker: emitted after native distribution initialization.
++    cerr << "H130_SEARCH_START" << endl;
++
+     // early stopping and adaptive lr
+     double moving_avg = 0., moving_avg_lr = 0.;
+     queue<double> last_k_obj, last_k_obj_lr;

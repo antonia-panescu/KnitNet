@@ -1,0 +1,4 @@
+name,sequence,structure,split,source,tier
+hairpin_4,GCAU,(..),train,toy,example
+stemloop_6,GGAAUC,((..)),val,toy,example
+pseudoknot_6,GCAAUC,([..]),test,toy,example

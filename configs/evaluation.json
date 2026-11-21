@@ -1,0 +1,81 @@
+{
+  "seed": 42,
+  "generation": {
+    "root_count": 96,
+    "batch_size": 32,
+    "num_steps": 32,
+    "top_k": 2,
+    "temperature": 0.8,
+    "rollout_mode": "atomic_wc_wobble",
+    "commit_order": "confidence",
+    "final_step_policy": "argmax_no_pg",
+    "strategy_name": "T0.8_s32_k2",
+    "target_strategy_datasets": {
+      "openknot57": "h130_openknot57",
+      "pseudobase339": "h130_pseudobasepp339"
+    }
+  },
+  "search": {
+    "seed": 42,
+    "joint_mode": "full",
+    "joint_refine_stall_rounds": 4,
+    "joint_episode_calls": 512,
+    "joint_beam_width": 8,
+    "joint_enumeration_limit": 4096,
+    "joint_pool_size": 1024,
+    "history_window": 64
+  },
+  "variants": [
+    {
+      "id": "full",
+      "label": "Full KnitNet",
+      "pat4_ablation": "none"
+    },
+    {
+      "id": "generator96",
+      "label": "Pretrained generator only (96)",
+      "kind": "static"
+    },
+    {
+      "id": "random_roots",
+      "label": "Search from random roots",
+      "pat4_ablation": "none",
+      "root_source": "random"
+    },
+    {
+      "id": "random_scope",
+      "label": "Random repair scope",
+      "pat4_ablation": "scope_random"
+    },
+    {
+      "id": "no_surrogate",
+      "label": "Without surrogate ranking",
+      "pat4_ablation": "no_surrogate"
+    },
+    {
+      "id": "fixed_problem",
+      "label": "Fixed repair problem",
+      "pat4_ablation": "fixed_problem"
+    },
+    {
+      "id": "no_beam",
+      "label": "Without protected proposal beam",
+      "pat4_ablation": "no_protected_beam"
+    },
+    {
+      "id": "linear",
+      "label": "Additive linear surrogate",
+      "pat4_ablation": "none",
+      "joint_surrogate": "ridge"
+    },
+    {
+      "id": "sampling",
+      "label": "Continued generator sampling",
+      "kind": "sampling"
+    }
+  ],
+  "checkpoint_interval_seconds": 60,
+  "heartbeat_seconds": 5,
+  "checkpoint": "external/knitnet/knitnet_generator_36M.pt",
+  "checkpoint_manifest": "configs/checkpoint.json"
+}

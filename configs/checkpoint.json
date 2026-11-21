@@ -1,0 +1,36 @@
+{
+  "format": "knitnet-inference-v1",
+  "path": "external/knitnet/knitnet_generator_36M.pt",
+  "global_step": 802294,
+  "bytes": 145079439,
+  "sha256": "5eb63a664b0d18682f640f62eaff49eb35dd5189b549ee47995358d4e3c3fa5e",
+  "features": {
+    "arm": "union",
+    "node_dim": 36,
+    "edge_dim": 18,
+    "lap_pe_k": 8,
+    "concat_lap_pe": true,
+    "pe_feature_type": "laplacian",
+    "include_scalar_pos": true,
+    "include_element_type": false,
+    "include_stem_position": false,
+    "distance_boundaries": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "add_rwse": true,
+    "rwse_k": 16,
+    "add_topo_edges": true,
+    "add_geometric_scalars": true,
+    "add_energetic_sizes": false
+  },
+  "model": "KnitNet generator",
+  "parameter_count": 36198666
+}

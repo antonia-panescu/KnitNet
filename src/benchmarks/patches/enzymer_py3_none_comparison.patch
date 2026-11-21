@@ -1,0 +1,11 @@
+--- simulation_h130_py3_v2.py
++++ simulation_h130_py3_v3.py
+@@ -1726,7 +1726,7 @@
+ 
+ 
+ def update_constrain(constrain, i, j = None):
+-    if i > len(constrain) or j > len(constrain):
++    if i > len(constrain) or (j is not None and j > len(constrain)):
+         return constrain
+     if j == None:
+         constrain = constrain[0:i-1] + 'x' + constrain[i:]

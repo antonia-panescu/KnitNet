@@ -1,0 +1,125 @@
+--- simulation_h130_py3.py
++++ simulation_h130_py3_v2.py
+@@ -439,12 +439,12 @@
+             file.close()
+ 
+             cmd = NUPACK + "/bin/energy -pseudo -dangles " + DANGLES + " -material " + MATERIAL + TEMPERATURE + " < ./temp/temp_energy.in > ./temp/temp_energy.out"
+-            os.popen(cmd)
++            os.popen(cmd).close()
+             file = open('./temp/temp_energy.out','r')
+             r = file.read().split()
+             e = r[-1]
+             best_solution_found['free_energy'] = e
+-            os.popen('rm ./temp/temp_energy.in ./temp/temp_energy.out')
++            os.popen('rm ./temp/temp_energy.in ./temp/temp_energy.out').close()
+             return dict, i, all_defect_records, all_m_records, C_design, C_eval
+ 
+         records.append(dict['normalized_ensemble_defect'])
+@@ -453,7 +453,7 @@
+     C_design_end = time.time()
+     C_design = C_design_end - C_design_begin
+     #print 'Stop condition NOT met !!'
+-    os.popen('cmd ./temp/ENZ00001.ss_nupack_prefix_temp.in ./temp/ENZ00001.ss_nupack_prefix_temp.ppairs')
++    os.popen('cmd ./temp/ENZ00001.ss_nupack_prefix_temp.in ./temp/ENZ00001.ss_nupack_prefix_temp.ppairs').close()
+ 
+     # compute the free energy of the solution
+     file = open('./temp/temp_energy.in', 'w')
+@@ -463,12 +463,12 @@
+     file.close()
+ 
+     cmd = NUPACK + "/bin/energy -pseudo -dangles " + DANGLES + " -material " + MATERIAL + TEMPERATURE + " < ./temp/temp_energy.in > ./temp/temp_energy.out"
+-    os.popen(cmd)
++    os.popen(cmd).close()
+     file = open('./temp/temp_energy.out','r')
+     r = file.read().split()
+     e = r[-1]
+     best_solution_found['free_energy'] = e
+-    os.popen('rm ./temp/temp_energy.in ./temp/temp_energy.out')
++    os.popen('rm ./temp/temp_energy.in ./temp/temp_energy.out').close()
+ 
+     return best_solution_found, i, all_defect_records, all_m_records, C_design, C_eval,
+ 
+@@ -1408,7 +1408,7 @@
+     file.close()
+ 
+     cmd = NUPACK + "/bin/pairs -pseudo -dangles " + DANGLES + " -material " + MATERIAL + TEMPERATURE + " ./temp/" + id + "_nupack_prefix_temp"
+-    os.popen(cmd)
++    os.popen(cmd).close()
+ 
+     #load the content of the output of NUPACK call
+     address_2 = './temp/' + id + '_nupack_prefix_temp.ppairs'
+@@ -1434,8 +1434,8 @@
+     removal_command_1 = 'rm ' + address
+     removal_command_2 = 'rm ' + address_2
+ 
+-    os.popen(removal_command_1)
+-    os.popen(removal_command_2)
++    os.popen(removal_command_1).close()
++    os.popen(removal_command_2).close()
+ 
+     # clear the content and create an actual 2x2 matrix of basepair probabilities of non pseudoknot pairs
+     matrix_pairs = [[0 for x in range(len(seq)+1)] for x in range(len(seq))]
+@@ -1478,7 +1478,7 @@
+     file.close()
+ 
+     cmd = NUPACK + "/bin/pairs -dangles " + DANGLES + " -material " + MATERIAL + TEMPERATURE + " ./temp/nupack_prefix_temp"
+-    os.popen(cmd)
++    os.popen(cmd).close()
+ 
+     #load the content of the output of NUPACK call
+     file = open('./temp/nupack_prefix_temp.ppairs','r')
+@@ -1502,8 +1502,8 @@
+     
+     file.close()
+ 
+-    os.popen('rm ./temp/nupack_prefix_temp.in')
+-    os.popen('rm ./temp/nupack_prefix_temp.ppairs')
++    os.popen('rm ./temp/nupack_prefix_temp.in').close()
++    os.popen('rm ./temp/nupack_prefix_temp.ppairs').close()
+ 
+     # clear the content and create an actual 2x2 matrix of basepair probabilities of non pseudoknot pairs
+     matrix_pairs = [[0 for x in range(len(seq)+1)] for x in range(len(seq))]
+@@ -1837,7 +1837,7 @@
+     data = data.readlines()
+     probability = float(data[-1:][0][:-1])
+     removal_command = 'rm ' + address
+-    os.popen(removal_command)
++    os.popen(removal_command).close()
+ 
+     #print 'probability ', probability
+ 
+@@ -1892,14 +1892,14 @@
+     file.write(structure)
+     file.close()
+     cmd = NUPACK + "/bin/prob -pseudo -dangles " + DANGLES + " -material " + MATERIAL + TEMPERATURE + ' ' + './temp/temp_prob > ./temp/temp_prob_out.out'
+-    os.popen(cmd)
++    os.popen(cmd).close()
+     file.close()
+     file = open('./temp/temp_prob_out.out', 'r')
+     r = file.read()
+     r = r.split()
+     file.close()
+ 
+-    os.popen('rm ./temp/temp_prob_out.out ./temp/temp_prob.in')
++    os.popen('rm ./temp/temp_prob_out.out ./temp/temp_prob.in').close()
+ 
+     if "Unclassified" in r:
+         return False
+@@ -1914,7 +1914,7 @@
+     temp_file.close()
+ 
+     cmd = cmd = NUPACK + "/bin/design -dangles " + DANGLES + " -material " + MATERIAL + " -fstop " + str(target_normalized_ensemble_defect) + ' ' + TEMPERATURE + " ./temp/struct"
+-    os.popen(cmd)
++    os.popen(cmd).close()
+ 
+     results = open('./temp/struct.summary', 'r')
+     data = results.read().split()
+@@ -1924,7 +1924,7 @@
+     free_energy = data[-23]
+     GC = data[-32]
+ 
+-    os.popen('rm ./temp/struct.summary ./temp/struct.fold')
++    os.popen('rm ./temp/struct.summary ./temp/struct.fold').close()
+ 
+     return sequence,normalized_ensemble_defect,free_energy,GC
+ 
